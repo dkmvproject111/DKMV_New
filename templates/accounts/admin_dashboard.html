@@ -1,0 +1,146 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<section class="section-content padding-y bg">
+    <div class="container">
+        <div class="row">
+            <aside class="col-md-3">
+                <!-- Sidebar Menu -->
+                <nav class="list-group">
+                    <a class="list-group-item active" href="{% url 'dashboard' %}">
+                        <i class="fa fa-dashboard"></i> Dashboard
+                    </a>
+                    <a class="list-group-item" href="#">
+                        <i class="fa fa-shopping-bag"></i> Quản lý đơn hàng
+                    </a>
+                    <a class="list-group-item" href="#">
+                        <i class="fa fa-archive"></i> Quản lý sản phẩm
+                    </a>
+                    <a class="list-group-item" href="#">
+                        <i class="fa fa-users"></i> Quản lý khách hàng
+                    </a>
+                    <a class="list-group-item" href="#">
+                        <i class="fa fa-ticket"></i> Quản lý khuyến mại
+                    </a>
+                    <a class="list-group-item" href="#">
+                        <i class="fa fa-chart-bar"></i> Báo cáo & Thống kê
+                    </a>
+                </nav>
+            </aside>
+
+            <main class="col-md-9">
+                <!-- Header -->
+                <article class="card mb-3">
+                    <header class="card-header">
+                        <strong class="d-inline-block mr-3">Dashboard Quản Trị</strong>
+                        <span class="badge badge-success">{{ user.get_role_display }}</span>
+                    </header>
+                    <div class="card-body">
+                        <h4>Xin chào, {{ user.first_name }} {{ user.last_name }}!</h4>
+                        <p>Email: <strong>{{ user.email }}</strong></p>
+                    </div>
+                </article>
+
+                <!-- Statistics Cards -->
+                <div class="row mb-3">
+                    <div class="col-md-3 mb-3">
+                        <div class="card bg-primary text-white text-center">
+                            <div class="card-body">
+                                <h5 class="card-title">Tổng đơn hàng</h5>
+                                <h2>{{ total_orders }}</h2>
+                                <p class="mb-0">Đơn hàng đã đặt</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-3 mb-3">
+                        <div class="card bg-success text-white text-center">
+                            <div class="card-body">
+                                <h5 class="card-title">Doanh thu</h5>
+                                <h2>{{ total_revenue|floatformat:0 }}</h2>
+                                <p class="mb-0">VNĐ</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-3 mb-3">
+                        <div class="card bg-warning text-white text-center">
+                            <div class="card-body">
+                                <h5 class="card-title">Sản phẩm</h5>
+                                <h2>{{ total_products }}</h2>
+                                <p class="mb-0">Trong kho</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-3 mb-3">
+                        <div class="card bg-info text-white text-center">
+                            <div class="card-body">
+                                <h5 class="card-title">Khách hàng</h5>
+                                <h2>{{ total_customers }}</h2>
+                                <p class="mb-0">Đã đăng ký</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pending Orders Alert -->
+                {% if pending_orders > 0 %}
+                <div class="alert alert-warning" role="alert">
+                    <i class="fa fa-exclamation-triangle"></i>
+                    Có <strong>{{ pending_orders }}</strong> đơn hàng đang chờ xử lý!
+                    <a href="#" class="alert-link">Xem ngay</a>
+                </div>
+                {% endif %}
+
+                <!-- Recent Orders Table -->
+                <article class="card">
+                    <header class="card-header">
+                        <strong>Đơn hàng gần đây</strong>
+                    </header>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Mã đơn</th>
+                                        <th>Khách hàng</th>
+                                        <th>Tổng tiền</th>
+                                        <th>Trạng thái</th>
+                                        <th>Ngày đặt</th>
+                                        <th>Hành động</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for order in recent_orders %}
+                                    <tr>
+                                        <td>#{{ order.order_number }}</td>
+                                        <td>{{ order.full_name }}</td>
+                                        <td>{{ order.order_total|floatformat:0 }} VNĐ</td>
+                                        <td>
+                                            <span class="badge badge-info">{{ order.status }}</span>
+                                        </td>
+                                        <td>{{ order.created_at|date:"d/m/Y H:i" }}</td>
+                                        <td>
+                                            <a href="{% url 'order_detail' order.order_number %}" class="btn btn-sm btn-outline-primary">
+                                                <i class="fa fa-eye"></i> Chi tiết
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    {% empty %}
+                                    <tr>
+                                        <td colspan="6" class="text-center">Chưa có đơn hàng nào</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </article>
+
+            </main>
+        </div>
+    </div>
+</section>
+{% endblock %}
